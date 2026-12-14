@@ -150,4 +150,18 @@ export interface BackupSnapshot {
   };
 }
 
-export type ActiveTab = 'dashboard' | 'ai' | 'book' | 'board' | 'memory' | 'family' | 'admin';
+export type ActiveTab = 'dashboard' | 'ai' | 'book' | 'board' | 'memory' | 'family' | 'admin' | 'timeline' | 'legacy' | 'settings';
+
+// Modern Heritage témák (docs/dizajnterv.md)
+export type FateTheme = 'classic' | 'midnight' | 'sepia' | 'modern' | 'accessibility';
+
+// FateLegacy – Örökségem bejegyzés
+export interface LegacyEntry {
+  id: string;
+  kind: 'level' | 'bolcsesseg' | 'recept';
+  title: string;
+  recipient: string;
+  text: string;
+  createdAt: string;
+}
+

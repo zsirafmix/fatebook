@@ -114,7 +114,7 @@ export const FateMemoryGraph: React.FC<FateMemoryGraphProps> = ({
                         {isHypothesis && (
                           <button
                             onClick={() => onConfirmHypothesis(person.id)}
-                            className="bg-purple-800 hover:bg-purple-700 text-white px-2 py-1 rounded text-[10px] font-bold shrink-0 ml-2 shadow transition"
+                            className="bg-purple-800 hover:bg-purple-700 text-[#FFFCF5] px-2 py-1 rounded text-[10px] font-bold shrink-0 ml-2 shadow transition"
                           >
                             Megerősítés
                           </button>

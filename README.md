@@ -15,6 +15,8 @@
 
 **Élő változat GitHub Pages-en:** https://zsirafmix.github.io/fatebook/ (2026-12-14-től; a `main` ágra pusholt változások automatikusan élesednek a Pages workflow-val)
 
+**Dizájnterv:** az app arculata a „Modern Heritage” (modern örökség) tervet követi – a teljes terv és a megvalósítási állapot: [docs/dizajnterv.md](docs/dizajnterv.md). Változások: [CHANGELOG.md](CHANGELOG.md).
+
 ## 🌟 Mi a FateBook?
 
 A **FateBook** egy modern, reszponzív, AI-alapú személyes életrajzíró, digitális emlékarchívum, napló és anonim történetközösség. 
@@ -31,28 +33,23 @@ A rendszer évtizedes skálájú használatra készült: a felhasználó feladat
 
 ## ✨ Fő Funkciók (A 27 Rendszerkövetelmény alapján)
 
-### 1. 🎨 Vizuális Stílus (Modern Metro & Organikus Könyvárkád)
-- **Windows 8 / Modern UI (Metro)** ihletésű tiszta rácsrendszer, lapos felületek, tiszta geometria, 3D benyomódási mikro-interakciók.
-- **Funkciónkénti színkódok**:
-  - 🟦 **Beszélgetés (FateAI)**: Mélykék (`#1E3A8A`)
-  - 🍷 **Könyvem (My FateBook)**: Bordó (`#881337`)
-  - 🩵 **Mai kérdés**: Türkiz (`#0D9488`)
-  - 🟧 **FateBoard**: Meleg Narancs (`#EA580C`)
-  - 🟪 **Idővonalam**: Mélylila (`#6B21A8`)
-  - 🟩 **Szereplők**: Smaragd / Erdőzöld (`#047857`)
-  - 🟨 **Fotók & Média**: Meleg Mustár (`#B45309`)
-  - 🟥 **FateFamily**: Karmazsinvörös (`#B91C1C`)
-- **Analóg hangulat**: Papír és antik tintahatás, Polaroid fotókeretek, kézzel írt betűk, réz rajzszögek, parafatábla háttér.
+### 1. 🎨 Vizuális Stílus – „Modern Heritage” (modern örökség)
+- Prémium, időtálló családi emlékarchívum-hangulat: finom papírtextúra, meleg otthonos színvilág, elegáns tipográfia, lekerekített felületek, visszafogott animációk.
+- **Színpaletta**: Antik pergamen (`#F5EFE3`), Mély erdőzöld (`#243D35`), Antik arany (`#C4A46C`), Dióbarna (`#795548`), Elefántcsont (`#FFFCF5`), Grafit (`#292D2B`), Zsályazöld (`#A6B5A0`), Bordó (`#85474D`), Palakék (`#607D8B`).
+- **Logó**: nyitott könyv, lapjaiból életfa nő ki (ágak = életszakaszok, levelek = emlékek) – SVG komponens, faviconként is.
+- **Tipográfia**: Cormorant Garamond (logó), Playfair Display (címsorok), Lora (könyvszöveg), Inter (kezelőfelület), Caveat (kézzel írt emlékek) – latin-ext készlettel a magyar ékezetekhez.
+- **Témák**: Classic, Midnight, Sepia, Modern, Accessibility (magas kontraszt, nagy betűk) – fejlécben és a Beállításokban váltható, mentve.
+- Indítóképernyő arany logóval és porszemcsékkel, 4 lépéses onboarding első indításkor.
 
 ### 2. 📱 Reszponzív Rendszer (12-Col Desktop + Mobil Keret)
 - Desktopon és tableten teljes értékű 12 egységes CSS grid.
 - Mobilon 1–2 oszlopos csempeelrendezés és fix alsó navigáció:
-  `[ Kezdőlap | AI | Könyvem | FateBoard | Profil ]`
+  `[ Kezdőlap | Idővonal | Mesélj (arany kör) | Könyvem | Profil ]`
 - Beépített eszközváltó kapcsoló az azonnali mobil keret teszteléséhez.
 
 ### 3. 🔲 Főoldal és Live Tile-ok
 - Dinamikus, finom 3D Live Tile átfordulás (a *Könyvem* csempe automatikusan vagy gombra átfordul a statisztikákról a borítóra).
-- 10 funkcionális csempe: Beszélgessünk, Könyvem, Mai kérdés, FateBoard, Idővonal, Szereplők, Emlékek/Fotók, Legutóbb, Történetem statisztikák, FateFamily.
+- FateHome kezdőképernyő napszak szerinti üdvözléssel, a dizájnterv színeivel készült csempékkel (FateAI, Mesélj, Könyvem, Idővonal, Szereplők, Emlékek, FateFamily, FateBoard, Örökségem, Könyvnyomtatás, Beállítások), levél formájú Mai kérdéssel és valós adatokból számolt statisztikával.
 
 ### 4. 🤖 FateAI Személyes Életrajzíró
 - 6 választható karakter egyedi hangvétellel:

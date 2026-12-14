@@ -137,7 +137,7 @@ export const FateFamilyView: React.FC<FateFamilyViewProps> = ({ familyEvent }) =
             />
             <button
               onClick={handleSendFamilyQuestion}
-              className="bg-red-700 hover:bg-red-600 text-white px-4 py-2.5 rounded-xl font-bold text-xs transition shadow flex items-center space-x-1.5 shrink-0 active:scale-95"
+              className="bg-red-700 hover:bg-red-600 text-[#FFFCF5] px-4 py-2.5 rounded-xl font-bold text-xs transition shadow flex items-center space-x-1.5 shrink-0 active:scale-95"
             >
               <span>Elküldés</span>
               <Send className="w-3.5 h-3.5" />

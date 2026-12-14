@@ -15,15 +15,16 @@ export const FateBoard: React.FC<FateBoardProps> = ({
 }) => {
   const [filter, setFilter] = useState('trending');
 
+  // Emberközeli reakciók a dizájnterv szerint (nincs népszerűségi verseny)
   const reactionEmojis: Record<keyof BoardStory['reactions'], { emoji: string; label: string }> = {
-    touching: { emoji: '🥹', label: 'Megható' },
-    funny: { emoji: '😂', label: 'Vicces' },
+    touching: { emoji: '🥹', label: 'Meghatott' },
+    funny: { emoji: '😊', label: 'Mosolyt csalt az arcomra' },
     incredible: { emoji: '😲', label: 'Hihetetlen' },
-    thoughtful: { emoji: '🤔', label: 'Elgondolkodtató' },
-    love: { emoji: '❤️', label: 'Szerelem' },
+    thoughtful: { emoji: '🤔', label: 'Emlékeztet valamire' },
+    love: { emoji: '❤️', label: 'Átérzem' },
     adventure: { emoji: '🎒', label: 'Kaland' },
     creepy: { emoji: '🕯️', label: 'Hátborzongató' },
-    wisdom: { emoji: '🦉', label: 'Életbölcsesség' },
+    wisdom: { emoji: '🙏', label: 'Köszönöm, hogy elmesélted' },
   };
 
   const rotations = ['rotate-[-1.5deg]', 'rotate-[1.8deg]', 'rotate-[-0.8deg]', 'rotate-[1.2deg]'];
@@ -84,7 +85,7 @@ export const FateBoard: React.FC<FateBoardProps> = ({
               >
                 {/* Brass / Colored Pushpin */}
                 <div
-                  className={`absolute -top-3 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full ${pinColor} shadow-md border-2 border-white`}
+                  className={`absolute -top-3 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full ${pinColor} shadow-md border-2 border-[#FFFCF5]`}
                 ></div>
 
                 <div>
@@ -112,7 +113,7 @@ export const FateBoard: React.FC<FateBoardProps> = ({
                         key={key}
                         onClick={() => onReact(story.id, key)}
                         title={reactionEmojis[key].label}
-                        className="hover:bg-amber-200 px-2 py-1 rounded transition text-xs flex items-center space-x-1 border border-amber-300/40 active:scale-95 bg-white/50"
+                        className="hover:bg-amber-200 px-2 py-1 rounded transition text-xs flex items-center space-x-1 border border-amber-300/40 active:scale-95 bg-[#FFFCF5]/50"
                       >
                         <span>{reactionEmojis[key].emoji}</span>
                         <span className="font-bold text-[11px] text-stone-800">

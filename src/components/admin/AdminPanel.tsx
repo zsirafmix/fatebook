@@ -143,7 +143,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center space-x-2">
                 <span>FateBook Főadminisztrátori Rendszer</span>
               </h1>
-              <span className="bg-red-500 text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-full tracking-wider shadow">
+              <span className="bg-red-500 text-[#FFFCF5] text-[10px] font-black uppercase px-2 py-0.5 rounded-full tracking-wider shadow">
                 Master Root
               </span>
             </div>
@@ -198,7 +198,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveSubTab('users')}
           className={`px-3.5 py-2 rounded-lg transition flex items-center space-x-2 shrink-0 ${
             activeSubTab === 'users'
-              ? 'bg-red-600 text-white shadow-md'
+              ? 'bg-red-600 text-[#FFFCF5] shadow-md'
               : 'text-slate-400 hover:text-white hover:bg-slate-800'
           }`}
         >
@@ -210,7 +210,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveSubTab('conversations')}
           className={`px-3.5 py-2 rounded-lg transition flex items-center space-x-2 shrink-0 ${
             activeSubTab === 'conversations'
-              ? 'bg-blue-600 text-white shadow-md'
+              ? 'bg-blue-600 text-[#FFFCF5] shadow-md'
               : 'text-slate-400 hover:text-white hover:bg-slate-800'
           }`}
         >
@@ -222,7 +222,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveSubTab('backups')}
           className={`px-3.5 py-2 rounded-lg transition flex items-center space-x-2 shrink-0 ${
             activeSubTab === 'backups'
-              ? 'bg-emerald-600 text-white shadow-md'
+              ? 'bg-emerald-600 text-[#FFFCF5] shadow-md'
               : 'text-slate-400 hover:text-white hover:bg-slate-800'
           }`}
         >
@@ -234,7 +234,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveSubTab('chapters')}
           className={`px-3.5 py-2 rounded-lg transition flex items-center space-x-2 shrink-0 ${
             activeSubTab === 'chapters'
-              ? 'bg-rose-700 text-white shadow-md'
+              ? 'bg-rose-700 text-[#FFFCF5] shadow-md'
               : 'text-slate-400 hover:text-white hover:bg-slate-800'
           }`}
         >
@@ -246,7 +246,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveSubTab('board')}
           className={`px-3.5 py-2 rounded-lg transition flex items-center space-x-2 shrink-0 ${
             activeSubTab === 'board'
-              ? 'bg-amber-600 text-white shadow-md'
+              ? 'bg-amber-600 text-[#FFFCF5] shadow-md'
               : 'text-slate-400 hover:text-white hover:bg-slate-800'
           }`}
         >
@@ -258,7 +258,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveSubTab('entities')}
           className={`px-3.5 py-2 rounded-lg transition flex items-center space-x-2 shrink-0 ${
             activeSubTab === 'entities'
-              ? 'bg-purple-700 text-white shadow-md'
+              ? 'bg-purple-700 text-[#FFFCF5] shadow-md'
               : 'text-slate-400 hover:text-white hover:bg-slate-800'
           }`}
         >
@@ -289,7 +289,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 onClick={() => setIsDecryptedView(!isDecryptedView)}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 border shadow ${
                   isDecryptedView
-                    ? 'bg-blue-600 border-blue-500 text-white'
+                    ? 'bg-blue-600 border-blue-500 text-[#FFFCF5]'
                     : 'bg-slate-800 border-slate-700 text-slate-300'
                 }`}
               >
@@ -385,7 +385,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
               <button
                 onClick={() => onCreateBackup('manual')}
-                className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-black transition flex items-center space-x-1.5 shadow"
+                className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-[#FFFCF5] rounded-lg text-xs font-black transition flex items-center space-x-1.5 shadow"
               >
                 <Clock className="w-3.5 h-3.5" />
                 <span>Új Kézi Mentés</span>
@@ -980,7 +980,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <button
                 type="button"
                 onClick={handleSaveUserPermissions}
-                className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-black rounded-xl shadow-lg transition active:scale-95"
+                className="px-4 py-2 bg-red-600 hover:bg-red-500 text-[#FFFCF5] font-black rounded-xl shadow-lg transition active:scale-95"
               >
                 Módosítások Mentése
               </button>

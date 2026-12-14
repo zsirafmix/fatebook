@@ -3,6 +3,7 @@ import { UserProfile, AiPersona } from '../../types';
 import { initialUser } from '../../data/initialData';
 import { BookOpen, Sparkles, User, ShieldCheck, Mail, Lock, Feather, ArrowRight, Check, ShieldAlert } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { FateBookLogo } from '../brand/FateBookLogo';
 
 interface AuthScreenProps {
   onLogin: (user: UserProfile, isNewRegistration?: boolean) => void;
@@ -120,25 +121,16 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onDemoLogin }) 
   };
 
   return (
-    <div className="min-h-screen w-full bg-slate-950 flex flex-col justify-center items-center px-4 py-8 relative overflow-hidden select-none">
-      
-      {/* Ambient background glows */}
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-rose-900/20 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-blue-900/20 rounded-full blur-3xl pointer-events-none"></div>
-
-      {/* Brand Header */}
+    <div
+      className="min-h-screen w-full flex flex-col justify-center items-center px-4 py-8 relative overflow-hidden select-none"
+      style={{ background: 'radial-gradient(ellipse at 50% 30%, #2e4a41 0%, #243D35 60%, #16261f 100%)' }}
+    >
+      {/* Márka: nyitott könyv + életfa logó */}
       <div className="text-center max-w-md mx-auto mb-6 z-10">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-600 via-purple-700 to-blue-600 shadow-xl shadow-rose-950/40 text-white font-black text-2xl mb-3">
-          F
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white flex items-center justify-center">
-          FateBook<span className="text-rose-500">.</span>
-        </h1>
-        <p className="text-sm font-semibold text-rose-300 mt-1 font-serif italic">
-          „Az életedből folyamatosan könyv lesz.”
-        </p>
-        <p className="text-xs text-slate-400 mt-2">
-          Személyes AI-életrajzíró, digitális emlékarchívum, napló és anonim történetközösség.
+        <FateBookLogo size={96} variant="gold" withWordmark />
+        <p className="text-sm mt-3" style={{ color: '#dde7d8' }}>
+          Személyes AI-életrajzíró, digitális emlékarchívum és napló.
+          Az emlékeid alapértelmezetten <strong>privátak</strong>.
         </p>
       </div>
 
@@ -153,11 +145,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onDemoLogin }) 
               setMode('register');
               setError(null);
             }}
-            className={`flex-1 py-2.5 rounded-lg transition text-center ${
-              mode === 'register'
-                ? 'bg-rose-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white'
+            className={`flex-1 py-2.5 rounded-[14px] transition text-center ${
+              mode === 'register' ? 'text-[#FFFCF5] shadow-md' : 'text-slate-400 hover:text-white'
             }`}
+            style={mode === 'register' ? { background: '#243D35' } : undefined}
           >
             Új Könyv Nyitása (Regisztráció)
           </button>
@@ -302,7 +293,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onDemoLogin }) 
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 via-purple-700 to-blue-600 hover:from-rose-500 hover:to-blue-500 font-black text-xs text-white shadow-xl shadow-rose-950/40 transition active:scale-[0.98] flex items-center justify-center space-x-2 mt-2"
+            className="btn-primary w-full text-base flex items-center justify-center gap-2 mt-2 shadow-xl"
           >
             <span>
               {mode === 'register' ? 'Könyv Nyitása & Belépés' : 'Bejelentkezés a Könyvembe'}

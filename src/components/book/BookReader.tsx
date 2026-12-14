@@ -116,7 +116,7 @@ export const BookReader: React.FC<BookReaderProps> = ({
                 }}
                 className={`text-left p-2.5 rounded-lg border text-xs transition ${
                   selectedChapterIndex === idx
-                    ? 'bg-rose-950/80 border-rose-600 text-white font-bold'
+                    ? 'bg-rose-950/80 border-rose-600 text-[#FFFCF5] font-bold'
                     : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
                 }`}
               >
@@ -134,6 +134,7 @@ export const BookReader: React.FC<BookReaderProps> = ({
           
           {/* Two-Page Spread (Grid on md+, stacked on mobile) */}
           <div className="w-full grid grid-cols-1 md:grid-cols-2 rounded-lg shadow-2xl overflow-hidden relative border border-amber-950/40">
+            <div className="book-ribbon" aria-hidden="true" />
             
             {hasChapters && activeChapter ? (
               <>
@@ -153,7 +154,7 @@ export const BookReader: React.FC<BookReaderProps> = ({
                       {activeChapter.title}
                     </h2>
                     
-                    <p className="font-book text-sm sm:text-base leading-relaxed text-stone-800 text-justify first-letter:text-5xl first-letter:font-bold first-letter:float-left first-letter:mr-2.5 first-letter:text-rose-900">
+                    <p className="font-book text-sm sm:text-base leading-relaxed text-stone-800 text-justify first-letter:text-5xl first-letter:font-bold first-letter:float-left first-letter:mr-2.5 first-letter:text-[#85474D] first-letter:font-display">
                       {activeChapter.content.substring(0, Math.floor(activeChapter.content.length / 2))}
                     </p>
                   </div>
@@ -177,7 +178,7 @@ export const BookReader: React.FC<BookReaderProps> = ({
 
                   <div className="my-auto py-3 flex flex-col items-center">
                     {activeChapter.photoUrl && (
-                      <div className="bg-white p-2.5 pb-4 shadow-xl border border-stone-200 rotate-1 max-w-[240px] my-2 transition transform hover:rotate-0 duration-200">
+                      <div className="bg-[#FFFCF5] p-2.5 pb-4 shadow-xl border border-stone-200 rotate-1 max-w-[240px] my-2 transition transform hover:rotate-0 duration-200">
                         <div className="w-full h-36 bg-stone-200 overflow-hidden flex items-center justify-center text-stone-500 text-xs rounded-sm">
                           <img
                             src={activeChapter.photoUrl}
@@ -250,7 +251,7 @@ export const BookReader: React.FC<BookReaderProps> = ({
 
                   <div className="my-auto py-6 flex flex-col items-center text-center">
                     {/* Empty Polaroid placeholder */}
-                    <div className="bg-white p-4 pb-6 shadow-md border border-dashed border-stone-300 rotate-1 max-w-[220px] my-2">
+                    <div className="bg-[#FFFCF5] p-4 pb-6 shadow-md border border-dashed border-stone-300 rotate-1 max-w-[220px] my-2">
                       <div className="w-36 h-36 bg-stone-100 flex flex-col items-center justify-center text-stone-400 text-xs rounded-sm">
                         <span className="text-2xl mb-1">📷</span>
                         <span className="text-[10px] font-sans font-semibold">Itt lesz az első fotód</span>
@@ -263,7 +264,7 @@ export const BookReader: React.FC<BookReaderProps> = ({
                     {onNavigateToAi && (
                       <button
                         onClick={onNavigateToAi}
-                        className="mt-4 px-4 py-2 rounded-lg bg-rose-900 hover:bg-rose-800 text-white font-bold text-xs flex items-center space-x-2 shadow transition active:scale-95"
+                        className="mt-4 px-4 py-2 rounded-lg bg-rose-900 hover:bg-rose-800 text-[#FFFCF5] font-bold text-xs flex items-center space-x-2 shadow transition active:scale-95"
                       >
                         <Mic className="w-3.5 h-3.5 text-rose-300" />
                         <span>Kezdj el mesélni a FateAI-nak →</span>

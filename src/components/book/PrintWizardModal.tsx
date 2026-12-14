@@ -65,7 +65,7 @@ export const PrintWizardModal: React.FC<PrintWizardModalProps> = ({
                 onClick={() => setCoverType('linen')}
                 className={`p-3.5 rounded-xl border cursor-pointer transition ${
                   coverType === 'linen'
-                    ? 'bg-amber-950/60 border-amber-500 text-white'
+                    ? 'bg-amber-950/60 border-amber-500 text-[#FFFCF5]'
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
                 }`}
               >
@@ -79,7 +79,7 @@ export const PrintWizardModal: React.FC<PrintWizardModalProps> = ({
                 onClick={() => setCoverType('digital')}
                 className={`p-3.5 rounded-xl border cursor-pointer transition ${
                   coverType === 'digital'
-                    ? 'bg-amber-950/60 border-amber-500 text-white'
+                    ? 'bg-amber-950/60 border-amber-500 text-[#FFFCF5]'
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
                 }`}
               >
@@ -178,14 +178,14 @@ export const PrintWizardModal: React.FC<PrintWizardModalProps> = ({
             {step < 3 ? (
               <button
                 onClick={() => setStep(step + 1)}
-                className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 font-bold text-white shadow"
+                className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 font-bold text-[#FFFCF5] shadow"
               >
                 Tovább →
               </button>
             ) : (
               <button
                 onClick={handleFinishOrder}
-                className="px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 font-black text-white shadow-lg shadow-rose-900/40"
+                className="px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 font-black text-[#FFFCF5] shadow-lg shadow-rose-900/40"
               >
                 Rendelés és Nyomtatás
               </button>

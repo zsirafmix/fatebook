@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ActiveTab, UserProfile, BookChapter, FateEntity, BoardStory } from '../../types';
-import { 
-  MessageSquare, BookOpen, HelpCircle, Pin, Clock, Users, 
-  Image as ImageIcon, ArrowRight, Mic,
-  AlertTriangle, Sparkles, RefreshCw, Search, CheckCircle2
+import {
+  MessageSquare, BookOpen, Pin, Clock, Users, Image as ImageIcon, Mic,
+  AlertTriangle, Search, CheckCircle2, Lock, Printer, Settings, Mail,
+  Camera, PenLine, RefreshCw, Bell,
 } from 'lucide-react';
+import { FateBookMark } from '../brand/FateBookLogo';
 
 interface LiveTileDashboardProps {
   user: UserProfile;
@@ -17,8 +18,31 @@ interface LiveTileDashboardProps {
   openContradictionModal: () => void;
   onSearch: (query: string) => void;
   onAskDailyQuestion: () => void;
+  onOpenPrintWizard?: () => void;
 }
 
+const DAILY_QUESTIONS = [
+  'Ki volt a legmeghatározóbb tanárod a fiatalkorodban, és melyik mondatára emlékszel máig?',
+  'Mi a legelső dolog, amire a gyermekkorodból emlékszel? Egy ház, egy játék, egy illat?',
+  'Melyik utazásod változtatta meg legjobban a gondolkodásodat?',
+  'Kinek a hangját hallod még ma is a fejedben, és mit mond?',
+  'Mi volt az első munkahelyed, és mire tanított meg?',
+  'Melyik családi ünnepre emlékszel legszívesebben?',
+  'Volt olyan pillanat, amikor majdnem másképp alakult az életed?',
+];
+
+const greetingForHour = (hour: number): string => {
+  if (hour < 5) return 'Szép éjszakát';
+  if (hour < 9) return 'Jó reggelt';
+  if (hour < 18) return 'Szép napot';
+  if (hour < 22) return 'Szép estét';
+  return 'Szép éjszakát';
+};
+
+/**
+ * FateHome kezdőképernyő a dizájnterv szerint: személyre szabott üdvözlés,
+ * a terv színeivel készült csempék, Mai kérdés levélként, valós statisztika.
+ */
 export const LiveTileDashboard: React.FC<LiveTileDashboardProps> = ({
   user,
   chapters,
@@ -30,408 +54,360 @@ export const LiveTileDashboard: React.FC<LiveTileDashboardProps> = ({
   openContradictionModal,
   onSearch,
   onAskDailyQuestion,
+  onOpenPrintWizard,
 }) => {
-  const [isTileFlipped, setIsTileFlipped] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Subtle automatic Live Tile flip every 12 seconds
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setIsTileFlipped((prev) => !prev);
-    }, 12000);
-    return () => clearInterval(timer);
-  }, []);
+  const [questionIndex, setQuestionIndex] = useState(() => new Date().getDate() % DAILY_QUESTIONS.length);
+  const [dailyDismissed, setDailyDismissed] = useState(() => {
+    try {
+      return localStorage.getItem('fatebook_daily_dismissed') === new Date().toISOString().split('T')[0];
+    } catch {
+      return false;
+    }
+  });
 
   const hasChapters = chapters.length > 0;
   const latestChapter = hasChapters ? chapters[chapters.length - 1] : null;
   const trendingStory = boardStories[0];
+  const people = entities.filter((e) => e.type === 'person');
   const verifiedEntities = entities.filter((e) => e.confidence === 'verified');
+  const bookPages = hasChapters ? chapters.length * 12 + 10 : 0;
+  const firstName = user.name.split(' ').slice(-1)[0] || user.name;
+  const todayLabel = useMemo(
+    () => new Date().toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }),
+    []
+  );
+
+  const dismissDaily = () => {
+    try {
+      localStorage.setItem('fatebook_daily_dismissed', new Date().toISOString().split('T')[0]);
+    } catch {
+      /* localStorage nem elérhető */
+    }
+    setDailyDismissed(true);
+  };
+
+  const tileBase =
+    'metro-tile rounded-[20px] p-5 flex flex-col justify-between text-left w-full min-h-[150px]';
+  const tileLabel = 'text-xs uppercase font-extrabold tracking-wider flex items-center gap-2';
 
   return (
-    <div className="flex flex-col space-y-5 pb-20 select-none">
-      
-      {/* 1. Contextual Nudge & Welcome Banner */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl p-4 sm:p-5 shadow-sm">
-        <div>
-          <div className="flex items-center space-x-2">
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-              Jó napot, {user.name}!
+    <div className="flex flex-col space-y-5 pb-24 select-none">
+      {/* Üdvözlés */}
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold">
+              {greetingForHour(new Date().getHours())}, {firstName}!
             </h1>
-            <span className="text-[11px] font-semibold text-blue-300 bg-blue-950/80 border border-blue-800 px-2 py-0.5 rounded">
-              Életrajzíró: {user.aiName}
-            </span>
-          </div>
-          <p className="text-slate-400 text-xs sm:text-sm mt-1.5 flex items-center">
-            <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 mr-2 shrink-0 animate-pulse"></span>
-            <span>
+            <p className="font-book italic text-slate-400 text-base sm:text-lg mt-1">
+              Az életed története ma is folytatódik.
+            </p>
+            <p className="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed">
               {hasChapters
                 ? `„Tegnap ott hagytuk abba, hogy ${latestChapter?.timeBracket}-ben mi történt. Folytassuk innen?”`
                 : '„Üdvözlünk a FateBookban! Az életed könyve tiszta lappal indul. Miről mesélnél ma először?”'}
-            </span>
-          </p>
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => setActiveTab('book')}
+              className="flex items-center gap-2 px-3 rounded-[14px] border border-slate-800 bg-slate-950 text-slate-300 text-sm font-semibold hover:border-amber-500 transition"
+              title="Könyvem haladása"
+            >
+              <FateBookMark size={24} variant="green" />
+              <span>{chapters.length} fejezet · {bookPages} oldal</span>
+            </button>
+            <button
+              onClick={contradictionsCount > 0 ? openContradictionModal : undefined}
+              className="w-12 h-12 flex items-center justify-center rounded-full border border-slate-800 bg-slate-950 text-slate-300 hover:border-amber-500 transition relative"
+              title={contradictionsCount > 0 ? `${contradictionsCount} ellentmondás feloldásra vár` : 'Nincs értesítés'}
+              aria-label="Értesítések"
+            >
+              <Bell className="w-5 h-5" />
+              {contradictionsCount > 0 && (
+                <span
+                  className="absolute -top-1 -right-1 text-[11px] font-bold rounded-full px-1.5 py-0.5"
+                  style={{ background: '#85474D', color: '#FFFCF5' }}
+                >
+                  {contradictionsCount}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => setActiveTab('settings')}
+              className="w-12 h-12 rounded-full flex items-center justify-center font-display font-bold text-lg"
+              style={{ background: '#795548', color: '#FFFCF5', border: '2px solid #C4A46C' }}
+              title="Profil és beállítások"
+              aria-label="Profil és beállítások"
+            >
+              {user.name.charAt(0)}
+            </button>
+          </div>
         </div>
 
-        <div className="mt-3 md:mt-0 flex items-center space-x-2 shrink-0">
+        {contradictionsCount > 0 ? (
           <button
-            onClick={() => setIsTileFlipped(!isTileFlipped)}
-            className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-md border border-slate-700 transition flex items-center space-x-1.5"
-            title="Live Tile átfordítás kézi tesztelése"
+            onClick={openContradictionModal}
+            className="mt-4 text-sm bg-amber-50 hover:bg-amber-100 text-amber-900 px-4 rounded-[14px] border border-amber-300 transition flex items-center gap-2 font-semibold"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Tile Forgatás</span>
+            <AlertTriangle className="w-4 h-4" />
+            <span>{contradictionsCount} ellentmondás feloldása az emlékeidben</span>
           </button>
-          
-          {contradictionsCount > 0 ? (
-            <button
-              onClick={openContradictionModal}
-              className="text-xs bg-amber-950/80 hover:bg-amber-900 text-amber-200 px-3 py-1.5 rounded-md border border-amber-700/60 transition flex items-center space-x-1.5 shadow"
-            >
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
-              <span>{contradictionsCount} Ellentmondás feloldása</span>
-            </button>
-          ) : (
-            <div className="text-xs bg-slate-800/80 text-emerald-300 px-3 py-1.5 rounded-md border border-slate-700 flex items-center space-x-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Tudásbázis rendben</span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* 2. 12-Column Metro Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-12 gap-3 sm:gap-4 auto-rows-[150px] sm:auto-rows-[165px]">
-
-        {/* TILE 1: Beszélgessünk (Mélykék, 4 col x 2 row Desktop) */}
-        <div
-          onClick={() => setActiveTab('ai')}
-          className="metro-tile lg:col-span-4 sm:col-span-2 row-span-2 bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-950 rounded-lg p-5 flex flex-col justify-between border-t-4 border-blue-400 shadow-xl text-white group"
-        >
-          <div className="flex items-start justify-between">
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 rounded-md bg-blue-700/60 flex items-center justify-center text-blue-200">
-                <MessageSquare className="w-5 h-5" />
-              </div>
-              <span className="text-xs uppercase font-extrabold tracking-wider text-blue-200">
-                FateAI Beszélgetés
-              </span>
-            </div>
-            <span className="text-[10px] bg-blue-700/60 text-blue-100 px-2 py-0.5 rounded font-bold uppercase">
-              {hasChapters ? 'Aktív Fonal' : 'Új Kezdet'}
-            </span>
-          </div>
-
-          <div className="my-2">
-            <h3 className="text-xl sm:text-2xl font-black leading-tight text-white group-hover:text-blue-100 transition">
-              {hasChapters ? '„Miről mesélnél ma?”' : '„Kezdjük el a könyvedet!”'}
-            </h3>
-            <p className="text-xs sm:text-sm text-blue-200/90 mt-1.5 line-clamp-3 leading-relaxed">
-              {hasChapters
-                ? 'Az AI emlékszik a legutóbbi részletekre. Folytassuk innen, vagy ugorjunk egy új emlékre?'
-                : `Szia! ${user.aiName} készen áll. Mesélj a gyermekkorodról, a szülői házról, vagy a legelső fontos élményedről!`}
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between pt-2 border-t border-blue-700/40">
-            <div className="flex items-center space-x-2 text-xs text-blue-200">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>Gépelés vagy hang</span>
-            </div>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                openVoiceModal();
-              }}
-              className="bg-white hover:bg-blue-50 text-blue-900 font-bold px-3 py-1.5 rounded-md text-xs flex items-center space-x-1.5 shadow transition active:scale-95"
-            >
-              <Mic className="w-3.5 h-3.5 text-rose-600" />
-              <span>Mikrofon</span>
-            </button>
-          </div>
-        </div>
-
-        {/* TILE 2: Könyvem (Bordó, 4 col x 2 row Desktop, 3D Live Tile Flipper) */}
-        <div
-          onClick={() => setActiveTab('book')}
-          className="metro-tile tile-flip-container lg:col-span-4 sm:col-span-2 row-span-2 rounded-lg shadow-xl text-white"
-        >
-          <div className={`tile-flipper ${isTileFlipped ? 'flipped' : ''}`}>
-            
-            {/* FRONT SIDE: Data, Pages, Chapters */}
-            <div className="tile-front bg-gradient-to-br from-rose-950 via-rose-900 to-red-950 p-5 flex flex-col justify-between border-t-4 border-rose-400 rounded-lg">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center space-x-2">
-                  <div className="w-8 h-8 rounded-md bg-rose-800/60 flex items-center justify-center text-rose-200">
-                    <BookOpen className="w-5 h-5" />
-                  </div>
-                  <span className="text-xs uppercase font-extrabold tracking-wider text-rose-200">
-                    My FateBook
-                  </span>
-                </div>
-                <span className="text-xs font-bold bg-rose-800/60 px-2 py-0.5 rounded border border-rose-600/40">
-                  {latestChapter ? latestChapter.volumeName : 'I. Kötet (Tiszta lap)'}
-                </span>
-              </div>
-
-              <div className="my-2">
-                <div className="text-3xl sm:text-4xl font-black text-white tracking-tight flex items-baseline space-x-2">
-                  <span>{chapters.length}</span>
-                  <span className="text-sm font-normal text-rose-300">fejezet kész</span>
-                </div>
-                <p className="text-xs text-rose-200/90 mt-1">
-                  {hasChapters
-                    ? `~${chapters.length * 12 + 10} oldal • ${user.totalWords.toLocaleString()} szó`
-                    : '0 oldal • A te életedből most épül a könyv'}
-                </p>
-
-                <div className="mt-2.5 bg-rose-950/70 rounded-md p-2.5 border border-rose-800/50 text-xs">
-                  <span className="text-rose-300 block text-[10px] font-bold uppercase tracking-wider">
-                    {hasChapters ? 'Legutóbb elkészült fejezet' : 'Első fejezetre várva'}
-                  </span>
-                  <span className="font-bold text-white truncate block mt-0.5">
-                    {hasChapters ? `„${latestChapter?.title}”` : 'Mesélj a FateAI-nak a legelső emlékedről!'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between text-xs text-rose-200 pt-2 border-t border-rose-800/40">
-                <span>{hasChapters ? 'Könyvolvasó megnyitása' : 'Kezdd el az I. fejezetet'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </div>
-            </div>
-
-            {/* BACK SIDE: Hardcover Art & Print Wizard CTA */}
-            <div className="tile-back bg-gradient-to-br from-stone-900 via-rose-950 to-stone-950 p-5 flex flex-col justify-between border-t-4 border-amber-400 rounded-lg">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 flex items-center space-x-1">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Borító & Nyomtatás</span>
-                </span>
-                <span className="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-bold">
-                  Keménykötés
-                </span>
-              </div>
-
-              <div className="text-center my-auto py-2">
-                <p className="font-book text-2xl text-amber-100 font-bold italic">
-                  {user.name} Krónikája
-                </p>
-                <p className="text-[11px] text-amber-300/80 tracking-widest uppercase mt-1 font-semibold">
-                  {new Date().getFullYear()}
-                </p>
-                <div className="w-16 h-0.5 bg-amber-400/40 mx-auto my-2.5"></div>
-                <p className="text-xs text-stone-300 font-serif italic">
-                  „Minden élet egy megíratlan könyv.”
-                </p>
-              </div>
-
-              <div className="flex justify-between items-center text-xs text-amber-300/90 pt-2 border-t border-stone-800">
-                <span>Nyomtatás és Export Wizard</span>
-                <ArrowRight className="w-4 h-4" />
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        {/* TILE 3: Mai Kérdés (Türkiz, 4 col x 1 row Desktop) */}
-        <div
-          onClick={onAskDailyQuestion}
-          className="metro-tile lg:col-span-4 sm:col-span-2 row-span-1 bg-gradient-to-br from-teal-900 via-teal-800 to-cyan-900 rounded-lg p-4 flex flex-col justify-between border-t-4 border-teal-400 shadow-md text-white group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-teal-200 flex items-center space-x-1.5">
-              <HelpCircle className="w-4 h-4" />
-              <span>Mai Személyes Kérdés</span>
-            </span>
-            <span className="text-[10px] bg-teal-700/60 px-2 py-0.5 rounded text-teal-100 font-bold">
-              {hasChapters ? 'Emlékezés' : 'Kezdő Kérdés'}
-            </span>
-          </div>
-
-          <p className="text-xs sm:text-sm font-bold text-white line-clamp-2 mt-1 group-hover:text-teal-100 transition">
-            {hasChapters
-              ? '„Ki volt a legmeghatározóbb tanárod a fiatalkorodban, és melyik mondatára emlékszel máig?”'
-              : '„Mi a legelső dolog, amire a gyermekkorodból emlékszel? Egy ház, egy játék, egy illat?”'}
+        ) : (
+          <p className="mt-4 text-sm text-emerald-700 flex items-center gap-2 font-semibold">
+            <CheckCircle2 className="w-4 h-4" />
+            Tudásbázis rendben – az emlékeid összhangban vannak.
           </p>
-
-          <div className="flex justify-between items-center text-[11px] text-teal-200 pt-1 border-t border-teal-700/40">
-            <span>Válaszolok a kérdésre most</span>
-            <span className="font-bold">1 perc →</span>
-          </div>
-        </div>
-
-        {/* TILE 4: FateBoard (Meleg Narancs, 4 col x 1 row Desktop) */}
-        <div
-          onClick={() => setActiveTab('board')}
-          className="metro-tile lg:col-span-4 sm:col-span-2 row-span-1 bg-gradient-to-br from-amber-800 via-orange-800 to-amber-900 rounded-lg p-4 flex flex-col justify-between border-t-4 border-amber-400 shadow-md text-white group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-amber-200 flex items-center space-x-1.5">
-              <Pin className="w-4 h-4" />
-              <span>FateBoard • Közösség</span>
-            </span>
-            <span className="text-[10px] bg-amber-700/60 px-2 py-0.5 rounded text-amber-100 font-bold">
-              Trending #1
-            </span>
-          </div>
-
-          <div className="text-xs text-amber-100 line-clamp-2 mt-1">
-            <strong className="text-amber-200 font-bold">{trendingStory.authorPenName}:</strong> „{trendingStory.title}” – {trendingStory.content.substring(0, 70)}...
-          </div>
-
-          <div className="flex justify-between items-center text-[11px] text-amber-200 pt-1 border-t border-amber-700/40">
-            <span className="flex items-center space-x-2">
-              <span>🥹 {trendingStory.reactions.touching}</span>
-              <span>❤️ {trendingStory.reactions.love}</span>
-              <span>🦉 {trendingStory.reactions.wisdom}</span>
-            </span>
-            <span className="font-bold">Közösségi Parafatábla →</span>
-          </div>
-        </div>
-
-        {/* TILE 5: Idővonalam (Mélylila, 3 col x 1 row Desktop) */}
-        <div
-          onClick={() => setActiveTab('memory')}
-          className="metro-tile lg:col-span-3 sm:col-span-1 row-span-1 bg-gradient-to-br from-purple-950 via-purple-900 to-indigo-950 rounded-lg p-4 flex flex-col justify-between border-t-4 border-purple-400 shadow-md text-white"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-purple-200 flex items-center space-x-1.5">
-              <Clock className="w-3.5 h-3.5" />
-              <span>Idővonalam</span>
-            </span>
-            <span className="text-[10px] text-purple-300 font-semibold">Életút</span>
-          </div>
-
-          {/* Density Heatmap */}
-          <div className="my-1">
-            <div className="flex h-2 w-full rounded bg-purple-950 overflow-hidden space-x-0.5 border border-purple-800">
-              <div className={`${hasChapters ? 'bg-purple-400 w-1/5' : 'bg-purple-900/50 w-full'}`} title="Korszakok"></div>
-            </div>
-            <div className="flex justify-between text-[9px] text-purple-300 mt-1 font-semibold">
-              <span>Kezdetek</span>
-              <span className="text-amber-400 font-black">{hasChapters ? 'Korszakok' : 'Épülőben'}</span>
-              <span>Ma</span>
-            </div>
-          </div>
-
-          <span className="text-[11px] text-purple-200 font-semibold">Élet-idővonal megnyitása →</span>
-        </div>
-
-        {/* TILE 6: Szereplők (Smaragdzöld, 3 col x 1 row Desktop) */}
-        <div
-          onClick={() => setActiveTab('memory')}
-          className="metro-tile lg:col-span-3 sm:col-span-1 row-span-1 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 rounded-lg p-4 flex flex-col justify-between border-t-4 border-emerald-400 shadow-md text-white"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-emerald-200 flex items-center space-x-1.5">
-              <Users className="w-3.5 h-3.5" />
-              <span>Szereplők</span>
-            </span>
-            <span className="text-xs font-bold text-emerald-300">{verifiedEntities.length} megerősítve</span>
-          </div>
-
-          <div className="flex items-center space-x-2 my-1">
-            {verifiedEntities.length > 0 ? (
-              <>
-                <div className="flex -space-x-2 overflow-hidden">
-                  {verifiedEntities.slice(0, 3).map((ent, i) => (
-                    <div key={i} className="inline-block h-7 w-7 rounded-full ring-2 ring-emerald-900 bg-amber-700 flex items-center justify-center text-[10px] font-bold">
-                      {ent.name.charAt(0)}
-                    </div>
-                  ))}
-                </div>
-                <span className="text-xs text-emerald-100 font-semibold truncate">
-                  {verifiedEntities.map((e) => e.name).slice(0, 2).join(', ')}...
-                </span>
-              </>
-            ) : (
-              <span className="text-[11px] text-emerald-200 italic">Még nincs rögzített szereplő</span>
-            )}
-          </div>
-
-          <span className="text-[11px] text-emerald-300 font-semibold">Szereplőkártyák & Gráf →</span>
-        </div>
-
-        {/* TILE 7: Emlékek & Fotók (Mustársárga, 3 col x 1 row Desktop) */}
-        <div
-          onClick={() => setActiveTab('ai')}
-          className="metro-tile lg:col-span-3 sm:col-span-1 row-span-1 bg-gradient-to-br from-amber-900 via-amber-800 to-yellow-950 rounded-lg p-4 flex flex-col justify-between border-t-4 border-yellow-400 shadow-md text-white"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-amber-200 flex items-center space-x-1.5">
-              <ImageIcon className="w-3.5 h-3.5" />
-              <span>Fotók / Emlékek</span>
-            </span>
-            <span className="text-xs font-bold text-amber-300">{hasChapters ? '184 elem' : '0 elem'}</span>
-          </div>
-
-          <div className="flex items-center space-x-2.5 my-1">
-            <div className="w-9 h-9 bg-stone-100 text-stone-900 rounded p-1 shadow rotate-[-4deg] flex flex-col items-center justify-center shrink-0 border border-stone-300">
-              <span className="text-[8px] font-bold">📷</span>
-              <span className="text-[11px]">✨</span>
-            </div>
-            <p className="text-xs text-amber-100 line-clamp-2 leading-tight">
-              {hasChapters
-                ? '„Kik vannak a képen? Fotófeltöltés és AI elemzés”'
-                : 'Töltsd fel az első családi fényképedet!'}
-            </p>
-          </div>
-
-          <span className="text-[11px] text-amber-200 font-semibold">Fotók és Levelek feltöltése →</span>
-        </div>
-
-        {/* TILE 8: FateFamily (Karmazsinvörös, 3 col x 1 row Desktop) */}
-        <div
-          onClick={() => setActiveTab('family')}
-          className="metro-tile lg:col-span-3 sm:col-span-1 row-span-1 bg-gradient-to-br from-red-950 via-rose-900 to-red-900 rounded-lg p-4 flex flex-col justify-between border-t-4 border-red-400 shadow-md text-white"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-red-200 flex items-center space-x-1.5">
-              <Users className="w-3.5 h-3.5" />
-              <span>FateFamily</span>
-            </span>
-            <span className="text-[10px] bg-red-800/80 px-2 py-0.5 rounded text-red-200 font-bold">
-              Közös Archívum
-            </span>
-          </div>
-
-          <div className="my-1">
-            <p className="text-xs text-red-100 leading-tight">
-              Hívd meg a családtagjaidat a közös generációs családfába!
-            </p>
-          </div>
-
-          <span className="text-[11px] text-red-200 font-semibold">Többgenerációs emléktár →</span>
-        </div>
-
+        )}
       </div>
 
-      {/* 3. Global Natural Language Search & Bottom Stats */}
-      <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
-        
-        <div className="flex items-center space-x-6 w-full md:w-auto justify-between md:justify-start">
-          <div>
-            <span className="text-slate-400 block text-[10px] uppercase font-extrabold">Rögzített mesélés</span>
-            <span className="text-white font-black text-sm">{user.totalAudioHours} óra</span>
+      {/* Mai kérdés – levél borítékból */}
+      {!dailyDismissed && (
+        <section className="envelope-letter rounded-xl p-5 sm:p-6 relative overflow-hidden" aria-label="Mai kérdés">
+          <div
+            className="absolute top-0 left-0 right-0 h-2"
+            style={{ background: 'repeating-linear-gradient(45deg, #85474D 0 14px, #FFFCF5 14px 28px, #243D35 28px 42px, #FFFCF5 42px 56px)' }}
+            aria-hidden="true"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
+            <p className="text-xs uppercase font-extrabold tracking-wider flex items-center gap-2" style={{ color: '#a8894f' }}>
+              <Mail className="w-4 h-4" />
+              Mai kérdés
+            </p>
+            <p className="text-xs font-medium" style={{ color: '#8a8f85' }}>{todayLabel}</p>
           </div>
-          <div className="h-7 w-px bg-slate-800"></div>
-          <div>
-            <span className="text-slate-400 block text-[10px] uppercase font-extrabold">Mesélési sorozat</span>
-            <span className="text-emerald-400 font-black text-sm">🔥 {user.streakDays} napja</span>
+          <p className="font-book text-lg sm:text-xl leading-relaxed mt-3" style={{ color: '#243D35' }}>
+            „{DAILY_QUESTIONS[questionIndex]}”
+          </p>
+          <div className="flex flex-wrap gap-2 mt-4">
+            <button onClick={openVoiceModal} className="btn-gold px-5 flex items-center gap-2 text-sm">
+              <Mic className="w-4 h-4" /> Mesélek róla
+            </button>
+            <button onClick={onAskDailyQuestion} className="btn-primary px-5 flex items-center gap-2 text-sm">
+              <PenLine className="w-4 h-4" /> Leírom
+            </button>
+            <button
+              onClick={() => setActiveTab('ai')}
+              className="px-5 rounded-[14px] font-semibold text-sm border transition flex items-center gap-2"
+              style={{ borderColor: '#ddd0b8', color: '#243D35', background: 'rgba(255,252,245,0.7)' }}
+            >
+              <Camera className="w-4 h-4" /> Fotót csatolok
+            </button>
+            <button
+              onClick={() => setQuestionIndex((questionIndex + 1) % DAILY_QUESTIONS.length)}
+              className="px-5 rounded-[14px] font-semibold text-sm border transition flex items-center gap-2"
+              style={{ borderColor: '#ddd0b8', color: '#5d655f', background: 'rgba(255,252,245,0.7)' }}
+            >
+              <RefreshCw className="w-4 h-4" /> Másik kérdés
+            </button>
+            <button
+              onClick={dismissDaily}
+              className="px-4 rounded-[14px] font-semibold text-sm transition"
+              style={{ color: '#8a8f85' }}
+            >
+              Később
+            </button>
           </div>
-          <div className="h-7 w-px bg-slate-800"></div>
-          <div>
-            <span className="text-slate-400 block text-[10px] uppercase font-extrabold">Életlefedettség</span>
-            <span className="text-blue-400 font-black text-sm">
-              {hasChapters ? '68% (Becslés)' : '0% (Kezdet)'}
+        </section>
+      )}
+
+      {/* Fő csempék a terv színeivel */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* FateAI – mélyzöld */}
+        <button
+          onClick={() => setActiveTab('ai')}
+          className={`${tileBase} lg:col-span-2`}
+          style={{ background: 'linear-gradient(145deg, #2e4a41, #243D35)', color: '#FFFCF5' }}
+        >
+          <span className={tileLabel} style={{ color: '#C4A46C' }}>
+            <MessageSquare className="w-5 h-5" /> FateAI · Beszélgessünk
+          </span>
+          <span className="my-3">
+            <span className="font-display text-2xl font-bold block">
+              {hasChapters ? '„Miről mesélnél ma?”' : '„Kezdjük el a könyvedet!”'}
             </span>
-          </div>
+            <span className="text-sm leading-relaxed block mt-1.5" style={{ color: '#dde7d8' }}>
+              {user.aiName} emlékszik a részletekre. Gépelve vagy hanggal is mesélhetsz.
+            </span>
+          </span>
+          <span className="text-sm font-semibold" style={{ color: '#C4A46C' }}>Beszélgetés megnyitása →</span>
+        </button>
+
+        {/* Mesélj – arany */}
+        <button
+          onClick={openVoiceModal}
+          className={tileBase}
+          style={{ background: 'linear-gradient(145deg, #dbc08a, #C4A46C)', color: '#1a2e28' }}
+        >
+          <span className={tileLabel}>
+            <Mic className="w-5 h-5" /> Mesélj
+          </span>
+          <span className="font-display text-xl font-bold my-3 block">Csak beszélj, mi leírjuk.</span>
+          <span className="text-sm font-semibold">Hangos mesélés indítása →</span>
+        </button>
+
+        {/* Könyvem – dióbarna */}
+        <button
+          onClick={() => setActiveTab('book')}
+          className={tileBase}
+          style={{ background: 'linear-gradient(145deg, #8d6e63, #5d4037)', color: '#FFFCF5' }}
+        >
+          <span className={tileLabel} style={{ color: '#e8d5a8' }}>
+            <BookOpen className="w-5 h-5" /> Könyvem
+          </span>
+          <span className="my-3 block">
+            <span className="font-display text-3xl font-bold">{chapters.length}</span>
+            <span className="text-sm ml-2" style={{ color: '#edddd2' }}>fejezet · {bookPages} oldal</span>
+            <span className="text-sm block mt-1 truncate" style={{ color: '#edddd2' }}>
+              {latestChapter ? `Legutóbb: „${latestChapter.title}”` : 'Az első fejezeted még rád vár.'}
+            </span>
+          </span>
+          <span className="text-sm font-semibold" style={{ color: '#e8d5a8' }}>Könyvolvasó megnyitása →</span>
+        </button>
+
+        {/* Idővonal – palakék */}
+        <button
+          onClick={() => setActiveTab('timeline')}
+          className={tileBase}
+          style={{ background: 'linear-gradient(145deg, #7a97a6, #607D8B)', color: '#FFFCF5' }}
+        >
+          <span className={tileLabel} style={{ color: '#d9e4e9' }}>
+            <Clock className="w-5 h-5" /> Idővonal
+          </span>
+          <span className="font-display text-xl font-bold my-3 block">Az életed arany fonala</span>
+          <span className="text-sm font-semibold" style={{ color: '#d9e4e9' }}>Élet-idővonal megnyitása →</span>
+        </button>
+
+        {/* Szereplők – zsályazöld */}
+        <button
+          onClick={() => setActiveTab('memory')}
+          className={tileBase}
+          style={{ background: 'linear-gradient(145deg, #b7c4ae, #A6B5A0)', color: '#243D35' }}
+        >
+          <span className={tileLabel}>
+            <Users className="w-5 h-5" /> Szereplők
+          </span>
+          <span className="my-3 block">
+            <span className="font-display text-3xl font-bold">{people.length}</span>
+            <span className="text-sm ml-2">ember a történetedben</span>
+            <span className="text-sm block mt-1 truncate">
+              {verifiedEntities.length > 0
+                ? verifiedEntities.slice(0, 3).map((e) => e.name).join(', ')
+                : 'Még nincs rögzített szereplő.'}
+            </span>
+          </span>
+          <span className="text-sm font-semibold">Szereplőkártyák →</span>
+        </button>
+
+        {/* Emlékek – meleg bézs */}
+        <button
+          onClick={() => setActiveTab('memory')}
+          className={tileBase}
+          style={{ background: 'linear-gradient(145deg, #f3e8cd, #e8d5a8)', color: '#4a3421', border: '1px solid #ddd0b8' }}
+        >
+          <span className={tileLabel} style={{ color: '#8a6d3d' }}>
+            <ImageIcon className="w-5 h-5" /> Emlékek
+          </span>
+          <span className="my-3 block">
+            <span className="font-display text-3xl font-bold">{entities.length}</span>
+            <span className="text-sm ml-2">emlék az archívumban</span>
+            <span className="font-hand text-xl block mt-1">fotók, levelek, történetek…</span>
+          </span>
+          <span className="text-sm font-semibold" style={{ color: '#8a6d3d' }}>Emlékdoboz megnyitása →</span>
+        </button>
+
+        {/* FateFamily – erdőzöld */}
+        <button
+          onClick={() => setActiveTab('family')}
+          className={tileBase}
+          style={{ background: 'linear-gradient(145deg, #35594a, #243D35)', color: '#FFFCF5' }}
+        >
+          <span className={tileLabel} style={{ color: '#A6B5A0' }}>
+            <Users className="w-5 h-5" /> FateFamily
+          </span>
+          <span className="font-display text-xl font-bold my-3 block">Egy esemény, több nézőpont</span>
+          <span className="text-sm font-semibold" style={{ color: '#A6B5A0' }}>Családi emléktár →</span>
+        </button>
+
+        {/* FateBoard – parafa */}
+        <button onClick={() => setActiveTab('board')} className={`${tileBase} cork-texture`} style={{ color: '#3e2723' }}>
+          <span className={tileLabel}>
+            <Pin className="w-5 h-5" /> FateBoard
+          </span>
+          <span className="my-3 block bg-[#FFFCF5]/90 rounded-[10px] p-3 shadow">
+            <span className="text-sm block line-clamp-2">
+              {trendingStory
+                ? <><strong>{trendingStory.authorPenName}:</strong> „{trendingStory.title}”</>
+                : 'Anonim történetek a közösségi parafatáblán.'}
+            </span>
+          </span>
+          <span className="text-sm font-bold">Közösségi parafatábla →</span>
+        </button>
+
+        {/* Örökségem – bordó */}
+        <button
+          onClick={() => setActiveTab('legacy')}
+          className={tileBase}
+          style={{ background: 'linear-gradient(145deg, #9a5a60, #85474D)', color: '#FFFCF5' }}
+        >
+          <span className={tileLabel} style={{ color: '#efd9da' }}>
+            <Lock className="w-5 h-5" /> Örökségem
+          </span>
+          <span className="font-display text-xl font-bold my-3 block">Levelek a szeretteidnek</span>
+          <span className="text-sm font-semibold" style={{ color: '#efd9da' }}>Zárt emlék láda →</span>
+        </button>
+
+        {/* Könyvnyomtatás – sötétbarna */}
+        <button
+          onClick={() => (onOpenPrintWizard ? onOpenPrintWizard() : setActiveTab('book'))}
+          className={tileBase}
+          style={{ background: 'linear-gradient(145deg, #4e342e, #2a1a16)', color: '#FFFCF5' }}
+        >
+          <span className={tileLabel} style={{ color: '#C4A46C' }}>
+            <Printer className="w-5 h-5" /> Könyvnyomtatás
+          </span>
+          <span className="font-display text-xl font-bold my-3 block">Keménytáblás kötet a polcra</span>
+          <span className="text-sm font-semibold" style={{ color: '#C4A46C' }}>Nyomtatás és export →</span>
+        </button>
+
+        {/* Beállítások – szürke */}
+        <button
+          onClick={() => setActiveTab('settings')}
+          className={tileBase}
+          style={{ background: 'linear-gradient(145deg, #e9e9e5, #d8d8d0)', color: '#292D2B', border: '1px solid var(--fb-border)' }}
+        >
+          <span className={tileLabel} style={{ color: '#5d655f' }}>
+            <Settings className="w-5 h-5" /> Beállítások
+          </span>
+          <span className="font-display text-xl font-bold my-3 block">Téma, betűméret, adatvédelem</span>
+          <span className="text-sm font-semibold" style={{ color: '#5d655f' }}>Beállítások megnyitása →</span>
+        </button>
+      </div>
+
+      {/* Személyes statisztika + keresés */}
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+          {[
+            { label: 'Fejezet', value: String(chapters.length) },
+            { label: 'Emlék', value: String(entities.length) },
+            { label: 'Szereplő', value: String(people.length) },
+            { label: 'Könyvoldal', value: String(bookPages) },
+          ].map((stat) => (
+            <div key={stat.label}>
+              <p className="font-display text-3xl font-bold" style={{ color: '#a8894f' }}>{stat.value}</p>
+              <p className="text-xs uppercase font-extrabold tracking-wider text-slate-400 mt-1">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 mt-4 text-sm text-slate-400">
+          <span>Rögzített mesélés: <strong className="text-slate-200">{user.totalAudioHours} óra</strong></span>
+          <span>Leírt szó: <strong className="text-slate-200">{user.totalWords.toLocaleString('hu-HU')}</strong></span>
         </div>
 
-        {/* Natural Language Search Input */}
-        <div className="flex items-center space-x-2 w-full md:w-auto">
-          <div className="relative flex-1 md:w-80">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+        <div className="flex items-center gap-2 mt-5 max-w-xl mx-auto">
+          <div className="relative flex-1">
+            <Search className="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
@@ -439,20 +415,15 @@ export const LiveTileDashboard: React.FC<LiveTileDashboardProps> = ({
               onKeyDown={(e) => {
                 if (e.key === 'Enter') onSearch(searchQuery);
               }}
-              placeholder="„Keresés az emlékeidben és fejezeteidben...”"
-              className="w-full bg-slate-950 border border-slate-700/80 rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+              placeholder="Keresés az emlékeidben és fejezeteidben…"
+              className="w-full bg-slate-950 border border-slate-800 rounded-[14px] pl-11 pr-3 min-h-[52px] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition"
             />
           </div>
-          <button
-            onClick={() => onSearch(searchQuery)}
-            className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg font-bold text-xs border border-slate-700 transition shrink-0"
-          >
+          <button onClick={() => onSearch(searchQuery)} className="btn-primary px-5 text-sm">
             Keresés
           </button>
         </div>
-
       </div>
-
     </div>
   );
 };

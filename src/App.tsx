@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  ActiveTab, UserProfile, ChatMessage, FateEntity, 
-  ContradictionItem, BookChapter, BoardStory, AiPersona, UserRole, BackupSnapshot 
+  ActiveTab, UserProfile, ChatMessage, FateEntity,
+  ContradictionItem, BookChapter, BoardStory, AiPersona, UserRole, BackupSnapshot, FateTheme
 } from './types';
 import { 
   initialUser, initialSystemUsers, initialMessages, initialEntities, 
@@ -25,7 +25,11 @@ import { FateMemoryGraph } from './components/memory/FateMemoryGraph';
 import { ContradictionModal } from './components/memory/ContradictionModal';
 import { FateFamilyView } from './components/family/FateFamilyView';
 import { AdminPanel } from './components/admin/AdminPanel';
-import { Ban, LogOut } from 'lucide-react';
+import { Ban, LogOut, Check } from 'lucide-react';
+import { SplashOnboarding } from './components/onboarding/SplashOnboarding';
+import { FateTimeline } from './components/timeline/FateTimeline';
+import { FateLegacy } from './components/legacy/FateLegacy';
+import { SettingsPanel } from './components/settings/SettingsPanel';
 
 export const App: React.FC = () => {
   // Authentication State
@@ -65,6 +69,72 @@ export const App: React.FC = () => {
   // App Navigation & Device View State
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
   const [deviceMode, setDeviceMode] = useState<'desktop' | 'mobile'>('desktop');
+
+  // Indítóképernyő + onboarding (első indításkor)
+  const [showSplash, setShowSplash] = useState(true);
+
+  // Téma (Modern Heritage) és betűméret – localStorage-ban mentve
+  const [theme, setTheme] = useState<FateTheme>(() => {
+    try {
+      return (localStorage.getItem('fatebook_theme') as FateTheme) || 'classic';
+    } catch {
+      return 'classic';
+    }
+  });
+  const [fontScale, setFontScale] = useState<number>(() => {
+    try {
+      return parseFloat(localStorage.getItem('fatebook_font_scale') || '1') || 1;
+    } catch {
+      return 1;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('fatebook_theme', theme);
+    } catch {
+      /* localStorage nem elérhető */
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--fb-font-scale', String(fontScale));
+    try {
+      localStorage.setItem('fatebook_font_scale', String(fontScale));
+    } catch {
+      /* localStorage nem elérhető */
+    }
+  }, [fontScale]);
+
+  // Teljes archívum exportja szabványos JSON-ban
+  const handleExportArchive = () => {
+    const archive = {
+      exportedAt: new Date().toISOString(),
+      app: 'FateBook',
+      user,
+      chapters,
+      messages,
+      entities,
+      contradictions,
+      boardStories,
+      legacy: (() => {
+        try {
+          return JSON.parse(localStorage.getItem('fatebook_legacy') || '[]');
+        } catch {
+          return [];
+        }
+      })(),
+    };
+    const blob = new Blob([JSON.stringify(archive, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `fatebook-archivum-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Archívum letöltve JSON formátumban.');
+  };
 
   // Core Data States
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
@@ -693,6 +763,11 @@ export const App: React.FC = () => {
     showToast(`🎭 AI Személyiség frissítve: ${persona}`);
   };
 
+  // Indítóképernyő és onboarding első indításkor
+  if (showSplash) {
+    return <SplashOnboarding onDone={() => setShowSplash(false)} />;
+  }
+
   // IF NOT AUTHENTICATED: Display Registration / Login Gate Screen
   if (!user) {
     return (
@@ -710,7 +785,7 @@ export const App: React.FC = () => {
         <div className="w-16 h-16 rounded-2xl bg-red-950/80 border border-red-800 flex items-center justify-center text-red-500 mb-4 shadow-xl">
           <Ban className="w-8 h-8" />
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-white">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold">
           A fiókodat a Főadminisztrátor felfüggesztette
         </h1>
         <p className="text-red-400 font-semibold text-xs sm:text-sm mt-2 max-w-md">
@@ -735,7 +810,7 @@ export const App: React.FC = () => {
 
   // IF AUTHENTICATED: Main FateBook Experience
   return (
-    <div className="min-h-full flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-rose-500 selection:text-white">
+    <div className="min-h-full flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-rose-500 selection:text-[#FFFCF5]">
       
       {/* Top Navigation Bar with Profile, Admin Action & Logout */}
       <Header
@@ -753,10 +828,12 @@ export const App: React.FC = () => {
         user={user}
         onLogout={handleLogout}
         onToggleAdminRole={handleToggleAdminRole}
+        theme={theme}
+        onThemeChange={setTheme}
       />
 
       {/* Main Workspace Frame */}
-      <main className="flex-1 overflow-hidden relative flex justify-center bg-slate-950">
+      <main className="flex-1 overflow-hidden relative flex justify-center">
         <div
           className={`w-full h-full flex flex-col transition-all duration-300 overflow-y-auto ${
             deviceMode === 'mobile'
@@ -785,6 +862,13 @@ export const App: React.FC = () => {
               onAskDailyQuestion={() => {
                 setActiveTab('ai');
                 handleSendMessage('Mesélek a gyerekkoromról és a szülői házról.');
+              }}
+              onOpenPrintWizard={() => {
+                if (user.permissions && !user.permissions.canExportPdf) {
+                  showToast('A PDF nyomtatási és export funkció le van tiltva a fiókodban.');
+                  return;
+                }
+                setIsPrintWizardOpen(true);
               }}
             />
           )}
@@ -867,6 +951,33 @@ export const App: React.FC = () => {
             <FateFamilyView familyEvent={initialFamilyEvent} />
           )}
 
+          {/* TAB: IDŐVONAL */}
+          {activeTab === 'timeline' && (
+            <FateTimeline
+              chapters={chapters}
+              entities={entities}
+              onNavigateToAi={() => setActiveTab('ai')}
+            />
+          )}
+
+          {/* TAB: ÖRÖKSÉGEM */}
+          {activeTab === 'legacy' && <FateLegacy userName={user.name} />}
+
+          {/* TAB: BEÁLLÍTÁSOK / PROFIL */}
+          {activeTab === 'settings' && (
+            <SettingsPanel
+              user={user}
+              theme={theme}
+              onThemeChange={setTheme}
+              fontScale={fontScale}
+              onFontScaleChange={setFontScale}
+              onExportArchive={handleExportArchive}
+              onLogout={handleLogout}
+              isAdmin={isAdmin}
+              onOpenAdmin={() => setActiveTab('admin')}
+            />
+          )}
+
           {/* TAB 7: ADMIN PANEL (Available for Admins) */}
           {activeTab === 'admin' && isAdmin && (
             <AdminPanel
@@ -897,7 +1008,18 @@ export const App: React.FC = () => {
         {/* Mobile Fixed Bottom Navigation Bar */}
         <div className={deviceMode === 'mobile' ? 'block' : 'block md:hidden'}>
           <div className="fixed bottom-0 left-0 right-0 z-40">
-            <MobileBottomNav activeTab={activeTab} setActiveTab={setActiveTab} isAdmin={isAdmin} />
+            <MobileBottomNav
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              isAdmin={isAdmin}
+              openVoiceModal={() => {
+                if (user.permissions && !user.permissions.canVoiceRecord) {
+                  showToast('A hangfelvétel készítése le van tiltva a fiókodban.');
+                  return;
+                }
+                setIsVoiceModalOpen(true);
+              }}
+            />
           </div>
         </div>
       </main>
@@ -938,8 +1060,17 @@ export const App: React.FC = () => {
 
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center space-x-2 animate-fadeIn pointer-events-none">
-          <span>✨</span>
+        <div
+          className="fixed bottom-24 md:bottom-6 right-4 sm:right-6 z-50 px-4 py-3 rounded-[14px] shadow-2xl text-sm font-semibold flex items-center gap-2.5 animate-fadeIn pointer-events-none max-w-[calc(100vw-2rem)]"
+          style={{ background: '#243D35', color: '#FFFCF5', border: '1px solid #C4A46C' }}
+          role="status"
+        >
+          <span
+            className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+            style={{ background: '#C4A46C', color: '#1a2e28' }}
+          >
+            <Check className="w-4 h-4" />
+          </span>
           <span>{toastMessage}</span>
         </div>
       )}

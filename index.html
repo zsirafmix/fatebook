@@ -1,17 +1,26 @@
 <!doctype html>
-<html lang="hu" class="h-full bg-slate-950 text-slate-100">
+<html lang="hu" class="h-full" data-theme="classic">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e11d48'/><text x='50%' y='68%' font-size='60' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'>F</text></svg>" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <!-- FateBook logó favicon: nyitott könyv, lapjaiból életfa nő ki (arany mélyzöldön) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23243D35'/%3E%3Cg fill='none' stroke='%23C4A46C' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 78 C38 70 26 68 16 70 L16 42 C26 40 38 42 50 50 C62 42 74 40 84 42 L84 70 C74 68 62 70 50 78 Z'/%3E%3Cpath d='M50 78 L50 50'/%3E%3Cpath d='M50 50 C50 40 46 34 38 30 M50 46 C50 36 54 30 62 26 M50 42 L50 24'/%3E%3C/g%3E%3Cg fill='%23C4A46C'%3E%3Ccircle cx='36' cy='28' r='4'/%3E%3Ccircle cx='50' cy='20' r='4.5'/%3E%3Ccircle cx='64' cy='24' r='4'/%3E%3Ccircle cx='43' cy='34' r='3'/%3E%3Ccircle cx='58' cy='34' r='3'/%3E%3C/g%3E%3C/svg%3E" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#243D35" />
     <title>FateBook – Az életedből folyamatosan könyv lesz</title>
-    <meta name="description" content="Személyes AI-életrajzíró, digitális emlékarchívum, napló és anonim történetközösség." />
-    <!-- Google Fonts -->
+    <meta name="description" content="Személyes AI-életrajzíró, digitális emlékarchívum, napló és anonim történetközösség. Mert minden élet megér egy könyvet." />
+    <!-- Google Fonts: Cormorant Garamond (logó), Playfair Display (címsorok), Lora (könyv), Inter (UI), Caveat (kézírás) – latin-ext a magyar ékezetekhez -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet">
+    <script>
+      // Téma visszaállítása villanás nélkül
+      try {
+        var t = localStorage.getItem('fatebook_theme');
+        if (t) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
   </head>
-  <body class="h-full w-full overflow-x-hidden selection:bg-rose-500 selection:text-white bg-slate-950">
+  <body class="h-full w-full overflow-x-hidden">
     <div id="root" class="min-h-full flex flex-col"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

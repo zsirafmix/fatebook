@@ -79,7 +79,7 @@ export const PrivacyCheckModal: React.FC<PrivacyCheckModalProps> = ({
               </span>
             ) : (
               <span>
-                Felismerhető elemek észlelve: <strong className="text-white font-mono bg-amber-900/60 px-1 py-0.5 rounded">„Siófok”</strong>, <strong className="text-white font-mono bg-amber-900/60 px-1 py-0.5 rounded">„44 év”</strong>. Javasoljuk az automatikus általánosítást.
+                Felismerhető elemek észlelve: <strong className="text-[#FFFCF5] font-mono bg-amber-900/60 px-1 py-0.5 rounded">„Siófok”</strong>, <strong className="text-[#FFFCF5] font-mono bg-amber-900/60 px-1 py-0.5 rounded">„44 év”</strong>. Javasoljuk az automatikus általánosítást.
               </span>
             )}
           </p>
@@ -87,7 +87,7 @@ export const PrivacyCheckModal: React.FC<PrivacyCheckModalProps> = ({
           {!isAnonymized && (
             <button
               onClick={handleApplyAnonymize}
-              className="bg-amber-700 hover:bg-amber-600 text-white px-3 py-1.5 rounded-md font-bold text-[11px] transition shadow flex items-center space-x-1"
+              className="bg-amber-700 hover:bg-amber-600 text-[#FFFCF5] px-3 py-1.5 rounded-md font-bold text-[11px] transition shadow flex items-center space-x-1"
             >
               <UserCheck className="w-3.5 h-3.5" />
               <span>1-Kattintásos Anonimizálás Alkalmazása</span>
@@ -128,7 +128,7 @@ export const PrivacyCheckModal: React.FC<PrivacyCheckModalProps> = ({
                 onClick={() => setVisibility('board')}
                 className={`p-2 rounded-lg border text-left text-xs transition ${
                   visibility === 'board'
-                    ? 'bg-amber-950/60 border-amber-600 text-white font-bold'
+                    ? 'bg-amber-950/60 border-amber-600 text-[#FFFCF5] font-bold'
                     : 'bg-slate-950 border-slate-800 text-slate-400'
                 }`}
               >
@@ -140,7 +140,7 @@ export const PrivacyCheckModal: React.FC<PrivacyCheckModalProps> = ({
                 onClick={() => setVisibility('family')}
                 className={`p-2 rounded-lg border text-left text-xs transition ${
                   visibility === 'family'
-                    ? 'bg-amber-950/60 border-amber-600 text-white font-bold'
+                    ? 'bg-amber-950/60 border-amber-600 text-[#FFFCF5] font-bold'
                     : 'bg-slate-950 border-slate-800 text-slate-400'
                 }`}
               >

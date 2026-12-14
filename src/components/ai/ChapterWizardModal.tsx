@@ -96,19 +96,9 @@ export const ChapterWizardModal: React.FC<ChapterWizardModalProps> = ({
               />
             </div>
 
-            <div>
+            <div className="sm:col-span-2">
               <label className="text-slate-300 font-bold block mb-1">Írásmód stílusa:</label>
-              <select
-                value={style}
-                onChange={(e) => setStyle(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white text-xs font-semibold focus:outline-none"
-              >
-                <option>Irodalmi életrajz</option>
-                <option>Napló forma</option>
-                <option>Humoros memoár</option>
-                <option>Dokumentarista / Tárgyilagos</option>
-                <option>Klasszikus életrajz</option>
-              </select>
+              <p className="text-slate-400 text-[11px]">A stíluskártyák közül választhatsz alább.</p>
             </div>
 
             <div>
@@ -123,6 +113,30 @@ export const ChapterWizardModal: React.FC<ChapterWizardModalProps> = ({
                 <option value="final">Végleges (Kánon)</option>
               </select>
             </div>
+          </div>
+
+          {/* Stíluskártyák (FateWriter íróműhely) */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {[
+              { value: 'Klasszikus életrajz', label: 'Életrajz', desc: 'Klasszikus könyvlap', bg: '#FFFCF5', fg: '#243D35', font: 'font-display' },
+              { value: 'Napló forma', label: 'Napló', desc: 'Kézírásos jegyzetfüzet', bg: '#F5EFE3', fg: '#4a3421', font: 'font-hand' },
+              { value: 'Humoros memoár', label: 'Humoros memoár', desc: 'Játékos, derűs hang', bg: '#faf4e6', fg: '#8a6d3d', font: 'font-book' },
+              { value: 'Irodalmi életrajz', label: 'Irodalmi', desc: 'Elegáns, regényes könyv', bg: '#243D35', fg: '#C4A46C', font: 'font-display' },
+            ].map((card) => (
+              <button
+                key={card.value}
+                type="button"
+                onClick={() => setStyle(card.value)}
+                className={`text-left rounded-[14px] p-3.5 border-2 transition min-h-[84px] ${
+                  style === card.value ? 'border-amber-500 shadow-md' : 'border-slate-800 hover:border-slate-700'
+                }`}
+                style={{ background: card.bg, color: card.fg }}
+                aria-pressed={style === card.value}
+              >
+                <span className={`${card.font} font-bold text-base block leading-tight`}>{card.label}</span>
+                <span className="text-[11px] block mt-1 opacity-80">{card.desc}</span>
+              </button>
+            ))}
           </div>
 
           {/* Synthesized Text Preview */}
@@ -163,7 +177,7 @@ export const ChapterWizardModal: React.FC<ChapterWizardModalProps> = ({
           
           <button
             onClick={handleApprove}
-            className="px-5 py-2 text-xs rounded-lg bg-rose-600 hover:bg-rose-500 font-black text-white shadow-lg shadow-rose-900/40 transition flex items-center space-x-1.5 active:scale-95"
+            className="btn-primary px-5 text-sm flex items-center gap-2 shadow-lg"
           >
             <Check className="w-4 h-4" />
             <span>Jóváhagyás & Mentés a Könyvembe</span>
