@@ -13,6 +13,8 @@
 
 ---
 
+**Élő változat GitHub Pages-en:** https://zsirafmix.github.io/fatebook/ (2026-12-14-től; a `main` ágra pusholt változások automatikusan élesednek a Pages workflow-val)
+
 ## 🌟 Mi a FateBook?
 
 A **FateBook** egy modern, reszponzív, AI-alapú személyes életrajzíró, digitális emlékarchívum, napló és anonim történetközösség. 
